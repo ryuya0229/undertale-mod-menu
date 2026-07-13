@@ -16,6 +16,26 @@ The patcher creates a `.bak` next to `data.win` on first install, so **Restore B
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/bestiary_asriel_final.png" width="640" alt="Bestiary: final Asriel, battle-accurate portrait with wings">
+</p>
+
+| | |
+| --- | --- |
+| ![Bestiary: all six Lost Souls with mosaic faces](docs/screenshots/bestiary_lostsouls.png) | ![Bestiary list (English UI), encounter-gated](docs/screenshots/bestiary_list_en.png) |
+| *図鑑：まよえるタマシイ（6人＋モザイク顔）* | *Bestiary list (English UI) — unlocks as you encounter monsters* |
+| ![Battle page with cheats and the encounter picker](docs/screenshots/battle_page_ja.png) | ![Player skin: Toriel walking in the Ruins](docs/screenshots/skin_toriel.png) |
+| *バトル：チート＋全112戦闘のピッカー（複数体は1行1体表示）* | *見た目：スキン適用中（トリエルでいせきを散歩）* |
+
+<p align="center">
+  <img src="docs/screenshots/menu_main_ja_1.png" width="420" alt="Top-level menu, Japanese UI with injected kanji">
+  <br><em>日本語UI（不足漢字はパッチ時にフォントへ注入）</em>
+</p>
+
+---
+
 ## Use
 
 1. Make sure Undertale is **not running**.
