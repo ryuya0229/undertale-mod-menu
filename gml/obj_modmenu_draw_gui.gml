@@ -829,7 +829,7 @@ __scroll = 0;
 // "-- MOVE --" style group headers (mm_page_visrow vs the raw page index).
 var __curvr;
 __curvr = mm_cursor;
-if (mm_page == 6 && mm_cursor >= 6) __curvr += 1;
+if (mm_page == 6 && mm_cursor >= 4) __curvr += 1;
 if (mm_in_page && __curvr >= __vis) __scroll = __curvr - __vis + 1;
 
 if (mm_page == 0) { // STATS
@@ -850,8 +850,12 @@ if (mm_page == 0) { // STATS
     __stat_l[4] = "Gold";   __stat_v[4] = string(__gd);
     __stat_l[5] = "ATK";    __stat_v[5] = string(__atk);
     __stat_l[6] = "DEF";    __stat_v[6] = string(__def);
+    var __cnm0;
+    __cnm0 = variable_global_exists("charname") ? string(global.charname) : "?";
+    __stat_l[7] = mm_menu_ja ? "名前" : "Name";              __stat_v[7] = __cnm0;
+    __stat_l[8] = mm_menu_ja ? "プリセット" : "Name Preset"; __stat_v[8] = mm_menu_ja ? mm_name_preset_ja[mm_name_pick] : mm_name_preset[mm_name_pick];
 
-    for (__row = 0; __row < 7; __row += 1) {
+    for (__row = 0; __row < 9; __row += 1) {
         if (__row < __scroll || __row >= __scroll + __vis) continue;
         __sel = (__row == mm_cursor);
         draw_set_color(__sel ? c_lime : c_white);
@@ -1009,23 +1013,16 @@ if (mm_page == 6) { // PROGRESS (plot/FUN + flag editor)
     var __flag_val;
     __flag_val = 0;
     if (variable_global_exists("flag")) __flag_val = global.flag[mm_flag_index];
-    var __cnm;
-    __cnm = variable_global_exists("charname") ? string(global.charname) : "?";
     var __lbl5, __val5;
-    __lbl5[0] = mm_menu_ja ? "名前"           : "Name";        __val5[0] = __cnm;
-    // JA label is just プリセット: "名前プリセット: アズリエル" (13 full-width
-    // chars) is wider than the row fits, and the 名前 row directly above
-    // already gives the context.
-    __lbl5[1] = mm_menu_ja ? "プリセット" : "Name Preset"; __val5[1] = mm_menu_ja ? mm_name_preset_ja[mm_name_pick] : mm_name_preset[mm_name_pick];
-    __lbl5[2] = mm_menu_ja ? "プロット"         : "Plot";        __val5[2] = variable_global_exists("plot") ? string(global.plot)    : "?";
-    __lbl5[3] = "FUN";         __val5[3] = variable_global_exists("flag") ? string(global.flag[5]) : "?";
+    __lbl5[0] = mm_menu_ja ? "プロット"         : "Plot";        __val5[0] = variable_global_exists("plot") ? string(global.plot)    : "?";
+    __lbl5[1] = "FUN";         __val5[1] = variable_global_exists("flag") ? string(global.flag[5]) : "?";
     var __fdesc;
     __fdesc = (mm_flag_index >= 0 && mm_flag_index <= 520
                && mm_flag_desc[mm_flag_index] != "")
               ? mm_flag_desc[mm_flag_index] : (mm_menu_ja ? "未使用" : "(unused)");
-    __lbl5[4] = mm_menu_ja ? "フラグ番号" : "Index";       __val5[4] = string(mm_flag_index);
-    __lbl5[5] = mm_menu_ja ? "フラグの値" : "Value";       __val5[5] = string(__flag_val);
-    for (__row = 0; __row < 6; __row += 1) {
+    __lbl5[2] = mm_menu_ja ? "フラグ番号" : "Index";       __val5[2] = string(mm_flag_index);
+    __lbl5[3] = mm_menu_ja ? "フラグの値" : "Value";       __val5[3] = string(__flag_val);
+    for (__row = 0; __row < 4; __row += 1) {
         if (__row >= __scroll && __row < __scroll + __vis) {
             if (__row < __scroll || __row >= __scroll + __vis) continue;
         __sel = (__row == mm_cursor);
@@ -1043,18 +1040,18 @@ if (mm_page == 6) { // PROGRESS (plot/FUN + flag editor)
         }
     }
     draw_set_font(__mm_fnt);
-    // Non-selectable "-- Kills --" group header at visual row 6, same style
+    // Non-selectable "-- Kills --" group header at visual row 4, same style
     // as the top-level list's own section headers. Everything from preset 0
-    // onward (cursor rows 6+) sits one visual row below its raw row number
+    // onward (cursor rows 4+) sits one visual row below its raw row number
     // because of this header — see __curvr above for the matching scroll math.
-    if (6 >= __scroll && 6 < __scroll + __vis) {
+    if (4 >= __scroll && 4 < __scroll + __vis) {
         draw_set_color(c_gray);
-        draw_text_transformed(__body_x, __by + (6 - __scroll) * __lh * __s,
+        draw_text_transformed(__body_x, __by + (4 - __scroll) * __lh * __s,
             (mm_menu_ja ? "殺害数" : "-- Kills --"), __ts * 0.8, __ts * 0.8, 0);
     }
     var __fp, __fpv, __fpfidx, __frow, __vrow;
     for (__fp = 0; __fp < mm_flag_preset_count; __fp += 1) {
-        __frow = __fp + 6;
+        __frow = __fp + 4;
         __vrow = __frow + 1;   // +1 for the header row inserted above
         if (__vrow >= __scroll && __vrow < __scroll + __vis) {
             __fpfidx = mm_flag_preset_idx[__fp];

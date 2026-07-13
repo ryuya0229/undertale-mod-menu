@@ -1001,13 +1001,13 @@ if (keyboard_check_pressed(ord("X")) || keyboard_check_pressed(vk_escape)) {
 // instance var mm_lines (not a local) so Draw GUI can read the same number
 // for the in-page "row X/Y" footer without duplicating this table.
 mm_lines = 5;
-if (mm_page == 0) mm_lines = 7;                          // STATS: LV/HP/MaxHP/EXP/Gold/ATK/DEF
+if (mm_page == 0) mm_lines = 9;                          // STATS: LV/HP/MaxHP/EXP/Gold/ATK/DEF + Name/NamePreset
 if (mm_page == 1) mm_lines = 3;                          // ITEMS: pick/clear/infinite
 if (mm_page == 2) mm_lines = 4;                          // EQUIP: wpn/arm/pacifist/genocide
 if (mm_page == 3) mm_lines = 1 + mm_room_preset_count;   // ROOM: picker + presets
 if (mm_page == 4) mm_lines = 10;                         // MOVE: noclip/gspeed/spdmult/save/warp/warpX/warpY/goXY/noenc/forceenc
 if (mm_page == 5) mm_lines = 9;                          // BATTLE: God/NoDmg/DmgMult/OneShot/Heal/Spare/NoIFrames/Karma/Battle
-if (mm_page == 6) mm_lines = 6 + mm_flag_preset_count;   // PROGRESS: Name/NamePreset/Plot/FUN/Idx/Val + presets (Toggle removed)
+if (mm_page == 6) mm_lines = 4 + mm_flag_preset_count;   // PROGRESS: Plot/FUN/Idx/Val + presets (Name lives on STATS)
 if (mm_page == 7) mm_lines = 5;                          // MACROS
 if (mm_page == 8) mm_lines = 3;                          // SAVE: save/load state + save game
 if (mm_page == 9) mm_lines = 3;                          // SOUND: play/loop/stop
@@ -1116,6 +1116,12 @@ if (__delta != 0) {
         if (mm_cursor == 4 && variable_global_exists("gold"))  global.gold  = max(0, global.gold  + __delta);
         if (mm_cursor == 5 && variable_global_exists("at"))    global.at    = max(0, global.at    + __delta);
         if (mm_cursor == 6 && variable_global_exists("df"))    global.df    = max(0, global.df    + __delta);
+        // cursor 7 = Name (Z = free text input, no L/R)
+        if (mm_cursor == 8) { // Name preset cycle
+            mm_name_pick += (__delta > 0) ? 1 : -1;
+            while (mm_name_pick < 0)                     mm_name_pick += mm_name_preset_count;
+            while (mm_name_pick >= mm_name_preset_count) mm_name_pick -= mm_name_preset_count;
+        }
     }
     if (mm_page == 1) { // ITEMS picker
         if (mm_cursor == 0) {
@@ -1226,27 +1232,21 @@ if (__delta != 0) {
             while (mm_battle_pick >= mm_battle_count)   mm_battle_pick -= mm_battle_count;
         }
     }
-    if (mm_page == 6) { // PROGRESS (Name first, then plot/FUN/flags)
-        // cursor 0 = Name (Z = free text input, no L/R)
-        if (mm_cursor == 1) { // Name preset cycle
-            mm_name_pick += (__delta > 0) ? 1 : -1;
-            while (mm_name_pick < 0)                     mm_name_pick += mm_name_preset_count;
-            while (mm_name_pick >= mm_name_preset_count) mm_name_pick -= mm_name_preset_count;
-        }
-        if (mm_cursor == 2 && variable_global_exists("plot")) {
+    if (mm_page == 6) { // PROGRESS (plot/FUN/flags; Name lives on STATS now)
+        if (mm_cursor == 0 && variable_global_exists("plot")) {
             global.plot = max(0, global.plot + __delta);
         }
-        if (mm_cursor == 3 && variable_global_exists("flag")) {
+        if (mm_cursor == 1 && variable_global_exists("flag")) {
             global.flag[5] = clamp(global.flag[5] + __delta, 1, 100);  // FUN 1-100
         }
-        if (mm_cursor == 4) mm_flag_index = clamp(mm_flag_index + __delta, 0, 511);
-        if (mm_cursor == 5 && variable_global_exists("flag")) {
+        if (mm_cursor == 2) mm_flag_index = clamp(mm_flag_index + __delta, 0, 511);
+        if (mm_cursor == 3 && variable_global_exists("flag")) {
             global.flag[mm_flag_index] = global.flag[mm_flag_index] + __delta;
         }
-        // cursor 6+ = preset edits (Toggle row removed — use Value L/R)
-        if (mm_cursor >= 6 && variable_global_exists("flag")) {
+        // cursor 4+ = preset edits (Toggle row removed — use Value L/R)
+        if (mm_cursor >= 4 && variable_global_exists("flag")) {
             var __pi;
-            __pi = mm_cursor - 6;
+            __pi = mm_cursor - 4;
             if (__pi >= 0 && __pi < mm_flag_preset_count) {
                 var __fidx;
                 __fidx = mm_flag_preset_idx[__pi];
@@ -1339,17 +1339,34 @@ if (keyboard_check_pressed(ord("Z"))) {
     if (mm_page == 12 && !mm_be_detail && mm_be_visn > 0) { // BESTIARY: Z opens the detail view
         mm_be_detail = true;
     }
-    if (mm_page == 0) { // STATS (LV first; numeric input for each)
-        mm_input_active = true;
-        mm_input_buffer = "";
-        keyboard_string = "";
-        if (mm_cursor == 0) { mm_input_label = mm_menu_ja ? "LVをセット"     : "Set LV";     mm_input_target = 3; }
-        if (mm_cursor == 1) { mm_input_label = mm_menu_ja ? "HPをセット"     : "Set HP";     mm_input_target = 1; }
-        if (mm_cursor == 2) { mm_input_label = mm_menu_ja ? "MaxHPをセット"  : "Set Max HP"; mm_input_target = 2; }
-        if (mm_cursor == 3) { mm_input_label = mm_menu_ja ? "EXPをセット"    : "Set EXP";    mm_input_target = 4; }
-        if (mm_cursor == 4) { mm_input_label = mm_menu_ja ? "ゴールドをセット" : "Set Gold"; mm_input_target = 5; }
-        if (mm_cursor == 5) { mm_input_label = mm_menu_ja ? "ATKをセット"    : "Set ATK";    mm_input_target = 6; }
-        if (mm_cursor == 6) { mm_input_label = mm_menu_ja ? "DEFをセット"    : "Set DEF";    mm_input_target = 7; }
+    if (mm_page == 0) { // STATS (LV first; numeric input, then Name rows)
+        if (mm_cursor <= 6) {
+            mm_input_active = true;
+            mm_input_buffer = "";
+            keyboard_string = "";
+            if (mm_cursor == 0) { mm_input_label = mm_menu_ja ? "LVをセット"     : "Set LV";     mm_input_target = 3; }
+            if (mm_cursor == 1) { mm_input_label = mm_menu_ja ? "HPをセット"     : "Set HP";     mm_input_target = 1; }
+            if (mm_cursor == 2) { mm_input_label = mm_menu_ja ? "MaxHPをセット"  : "Set Max HP"; mm_input_target = 2; }
+            if (mm_cursor == 3) { mm_input_label = mm_menu_ja ? "EXPをセット"    : "Set EXP";    mm_input_target = 4; }
+            if (mm_cursor == 4) { mm_input_label = mm_menu_ja ? "ゴールドをセット" : "Set Gold"; mm_input_target = 5; }
+            if (mm_cursor == 5) { mm_input_label = mm_menu_ja ? "ATKをセット"    : "Set ATK";    mm_input_target = 6; }
+            if (mm_cursor == 6) { mm_input_label = mm_menu_ja ? "DEFをセット"    : "Set DEF";    mm_input_target = 7; }
+        }
+        if (mm_cursor == 7) {
+            // Free-text name entry (any chars/length). Enter=OK Esc=cancel.
+            mm_input_active = true; keyboard_string = "";
+            mm_input_buffer = variable_global_exists("charname") ? string(global.charname) : "";
+            mm_input_label  = mm_menu_ja ? "名前（Enter=決定）" : "Name (any, Enter=OK)"; mm_input_target = 70;
+        }
+        if (mm_cursor == 8) {
+            // Apply the currently picked name preset.
+            if (variable_global_exists("charname")) {
+                global.charname = mm_name_preset[mm_name_pick];
+                mm_toast_text  = (mm_menu_ja ? "名前 = " : "Name = ")
+                                + (mm_menu_ja ? mm_name_preset_ja[mm_name_pick] : global.charname);
+                mm_toast_timer = 150;
+            }
+        }
     }
     if (mm_page == 1) {
         if (mm_cursor == 0) {
@@ -1571,41 +1588,26 @@ if (keyboard_check_pressed(ord("Z"))) {
             }
         }
     }
-    if (mm_page == 6) { // PROGRESS (Name first, then plot/FUN/flag editor)
+    if (mm_page == 6) { // PROGRESS (plot/FUN/flag editor; Name lives on STATS now)
         if (mm_cursor == 0) {
-            // Free-text name entry (any chars/length). Enter=OK Esc=cancel.
-            mm_input_active = true; keyboard_string = "";
-            mm_input_buffer = variable_global_exists("charname") ? string(global.charname) : "";
-            mm_input_label  = mm_menu_ja ? "名前（Enter=決定）" : "Name (any, Enter=OK)"; mm_input_target = 70;
-        }
-        if (mm_cursor == 1) {
-            // Apply the currently picked name preset.
-            if (variable_global_exists("charname")) {
-                global.charname = mm_name_preset[mm_name_pick];
-                mm_toast_text  = (mm_menu_ja ? "名前 = " : "Name = ")
-                                + (mm_menu_ja ? mm_name_preset_ja[mm_name_pick] : global.charname);
-                mm_toast_timer = 150;
-            }
-        }
-        if (mm_cursor == 2) {
             mm_input_active = true; mm_input_buffer = ""; keyboard_string = "";
             mm_input_label  = mm_menu_ja ? "プロットをセット" : "Set plot"; mm_input_target = 60;
         }
-        if (mm_cursor == 3) {
+        if (mm_cursor == 1) {
             mm_input_active = true; mm_input_buffer = ""; keyboard_string = "";
             mm_input_label  = mm_menu_ja ? "FUNをセット (1-100)" : "Set FUN (1-100)"; mm_input_target = 61;
         }
-        if (mm_cursor == 4) {
+        if (mm_cursor == 2) {
             mm_input_active = true; mm_input_buffer = ""; keyboard_string = "";
             mm_input_label  = mm_menu_ja ? "フラグ番号" : "Flag index"; mm_input_target = 20;
         }
-        if (mm_cursor == 5) {
+        if (mm_cursor == 3) {
             mm_input_active = true; mm_input_buffer = ""; keyboard_string = "";
             mm_input_label  = (mm_menu_ja ? "フラグ[" : "Set flag[") + string(mm_flag_index) + (mm_menu_ja ? "]をセット" : "] to"); mm_input_target = 21;
         }
-        if (mm_cursor >= 6) {
+        if (mm_cursor >= 4) {
             var __pi2;
-            __pi2 = mm_cursor - 6;
+            __pi2 = mm_cursor - 4;
             if (__pi2 >= 0 && __pi2 < mm_flag_preset_count) {
                 mm_input_active  = true; mm_input_buffer = ""; keyboard_string = "";
                 mm_input_label   = mm_menu_ja
