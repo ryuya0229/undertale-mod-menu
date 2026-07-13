@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/external/" />
+  <Folder Name="/external/UndertaleModTool/">
+    <Project Path="external/UndertaleModTool/UndertaleModLib/UndertaleModLib.csproj" />
+  </Folder>
+  <Folder Name="/external/UndertaleModTool/Underanalyzer/">
+    <Project Path="external/UndertaleModTool/Underanalyzer/Underanalyzer/Underanalyzer.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Patcher/Patcher.csproj" />
+  </Folder>
+</Solution>

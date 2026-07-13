@@ -1,0 +1,18 @@
+# Build artifacts
+bin/
+obj/
+*.user
+.vs/
+*.swp
+*.tmp
+
+# The UndertaleModTool clone is a build-time dependency, not part of this
+# repo — see README "Build" for the clone command (it is GPLv3, same as us,
+# but ~50 MB of someone else's source doesn't belong in our history).
+external/
+
+# NEVER commit Undertale game data — it is copyrighted (Toby Fox).
+# data.win / .bak copies may appear here during development or testing.
+*.win
+*.win.bak
+*.bak

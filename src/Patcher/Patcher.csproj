@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>13.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>UndertaleModMenu.Patcher</RootNamespace>
+    <AssemblyName>UndertaleModMenuPatcher</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\UndertaleModTool\UndertaleModLib\UndertaleModLib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\gml\obj_modmenu_create.gml">
+      <LogicalName>gml.obj_modmenu_create.gml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\gml\obj_modmenu_step.gml">
+      <LogicalName>gml.obj_modmenu_step.gml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\gml\obj_modmenu_draw_gui.gml">
+      <LogicalName>gml.obj_modmenu_draw_gui.gml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\gml\obj_mainchara_draw.gml">
+      <LogicalName>gml.obj_mainchara_draw.gml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\gml\obj_battleblcon_headfix.gml">
+      <LogicalName>gml.obj_battleblcon_headfix.gml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="shinonome14_kanji.txt">
+      <LogicalName>fonts.shinonome14_kanji.txt</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>
