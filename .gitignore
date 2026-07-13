@@ -16,3 +16,6 @@ external/
 *.win
 *.win.bak
 *.bak
+
+# Local distribution zips
+dist/
